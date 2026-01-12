@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прокат автокемперов в Испании</title>
+    <style>
+        /* Основные стили (как в первом дизайне) */
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background: #f8f9fa; color: #333; }
+        header { background: #2c3e50; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 28px; font-weight: bold; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; }
+        #language-select { padding: 8px; border-radius: 5px; }
+        
+        #hero { 
+            background: url('https://www.rv.com/wp-content/uploads/2024/04/luxury-rvs-4-apr24.jpg') center/cover no-repeat; 
+            height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; color: white; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+        }
+        #hero h1 { font-size: 48px; }
+        #hero p { font-size: 24px; }
+        
+        section { padding: 60px 20px; max-width: 1200px; margin: 0 auto; }
+        h2 { text-align: center; margin-bottom: 40px; font-size: 36px; }
+        
+        .campers-grid, .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .camper-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        .camper-card img { width: 100%; height: 250px; object-fit: cover; }
+        .camper-card h3 { margin: 20px 0 10px; }
+        .camper-card p { padding: 0 20px; }
+        .price { font-size: 24px; font-weight: bold; color: #27ae60; margin: 20px 0; }
+        
+        /* Новые стили для галереи и карты */
+        .gallery-grid img { width: 100%; height: 300px; object-fit: cover; border-radius: 10px; cursor: pointer; transition: transform 0.3s; }
+        .gallery-grid img:hover { transform: scale(1.05); }
+        
+        .map-container { width: 100%; height: 500px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        #booking { background: #ecf0f1; }
+        form { max-width: 600px; margin: 0 auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #27ae60; color: white; padding: 15px 30px; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #219653; }
+        
+        footer { background: #2c3e50; color: white; text-align: center; padding: 30px; }
+        
+        /* Модальное окно для галереи */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
+        .modal-content { margin: auto; display: block; max-width: 90%; max-height: 90%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .close { position: absolute; top: 20px; right: 35px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 36px; }
+            header { flex-direction: column; text-align: center; }
+            nav { margin: 15px 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">CamperRental Spain</div>
+        <nav>
+            <a href="#hero" data-i18n="nav_home">Главная</a>
+            <a href="#campers" data-i18n="nav_campers">Автокемперы</a>
+            <a href="#gallery" data-i18n="nav_gallery">Галерея</a>
+            <a href="#location" data-i18n="nav_location">Локация</a>
+            <a href="#booking" data-i18n="nav_booking">Бронирование</a>
+            <a href="#contact" data-i18n="nav_contact">Контакты</a>
+        </nav>
+        <select id="language-select">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+        </select>
+    </header>
+
+    <section id="hero">
+        <div>
+            <h1 data-i18n="hero_title">Аренда автокемперов в Испании</h1>
+            <p data-i18n="hero_subtitle">Путешествуйте свободно и с комфортом по Коста-Бланке и всей Испании</p>
+        </div>
+    </section>
+
+    <section id="campers">
+        <h2 data-i18n="campers_title">Наши автокемперы</h2>
+        <div class="campers-grid" id="campers-grid"></div>
+    </section>
+
+    <!-- Новая секция: Галерея -->
+    <section id="gallery">
+        <h2 data-i18n="gallery_title">Галерея</h2>
+        <div class="gallery-grid">
+            <img src="https://www.shutterstock.com/image-photo/caravan-on-mediterranean-coast-alicante-600nw-2115975986.jpg" alt="Camper on Costa Blanca">
+            <img src="https://thegapdecaders.com/wp-content/uploads/2023/12/MHSpain.jpg.webp" alt="Motorhome in Spain">
+            <img src="https://images.prismic.io/siestacampers/Zz3dNq8jQArT1Ekw_cheap-campervans-spain.webp?auto=format,compress" alt="Campervan Spain">
+            <img src="https://vanvango.es/wp-content/uploads/2026/01/van_autocaravana-benimar-463-6_2745-scaled.jpeg" alt="Luxury autocaravana Alicante">
+            <img src="https://www.siestacampers.com/_next/image?url=https%3A%2F%2Fimages.prismic.io%2Fsiestacampers%2FZ0R6E68jQArT1Rel_couple-in-a-motorhome.webp%3Fauto%3Dformat%2Ccompress&w=1920&q=75" alt="Couple in motorhome">
+            <img src="https://images.book-my-ride.com/vehicle/autocaravan-express-es/2026/carado-a-361-main.jpg" alt="Carado camper">
+            <img src="https://roadsurfer.com/wp-content/uploads/camper-van-parked-in-front-of-mountain-range-bathed-in-warm-sunlight-s-480x271.jpg" alt="Camper in mountains">
+            <img src="https://roadsurfer.com/wp-content/uploads/small-rv-rental-sunset-camper-575x400-1-480x271.jpg" alt="Sunset camper">
+            <img src="https://roadsurfer.com/wp-content/uploads/rv-classes-featured-image-767x400-1-480x271.jpg" alt="RV classes Spain">
+        </div>
+    </section>
+
+    <!-- Новая секция: Карта -->
+    <section id="location">
+        <h2 data-i18n="location_title">Наша локация в Эльче</h2>
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d49990.96255232992!2d-0.73119695!3d38.267079!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd6235f3a4ee2d1f%3A0x4e0f2a1a5f0f0b0!2sElche%2C%20Alicante%2C%20Spain!5e0!3m2!1sru!2ses!4v1705092541389!5m2!1sru!2ses"
+                width="100%" 
+                height="500" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+        <p style="text-align: center; margin-top: 20px;" data-i18n="location_text">Мы находимся в Эльче (Аликанте). Здесь вы можете забрать и вернуть автокемпер.</p>
+    </section>
+
+    <section id="booking">
+        <h2 data-i18n="booking_title">Забронировать автокемпер</h2>
+        <form id="booking-form" action="https://formspree.io/f/ВАШ_ЭНДПОИНТ" method="POST">
+            <label for="camper" data-i18n="form_camper">Выберите модель</label>
+            <select name="camper" id="camper-select" required></select>
+
+            <label for="start_date" data-i18n="form_start">Дата заезда</label>
+            <input type="date" name="start_date" required>
+
+            <label for="end_date" data-i18n="form_end">Дата выезда</label>
+            <input type="date" name="end_date" required>
+
+            <label for="name" data-i18n="form_name">Ваше имя</label>
+            <input type="text" name="name" required>
+
+            <label for="email" data-i18n="form_email">Email</label>
+            <input type="email" name="email" required>
+
+            <label for="phone" data-i18n="form_phone">Телефон</label>
+            <input type="tel" name="phone">
+
+            <label for="message" data-i18n="form_message">Дополнительная информация</label>
+            <textarea name="message" rows="4"></textarea>
+
+            <button type="submit" data-i18n="form_submit">Отправить заявку</button>
+        </form>
+    </section>
+
+    <footer id="contact">
+        <p data-i18n="footer_text">Контакты: Elche, Alicante, Spain | Email: info@camperrental.es | Телефон: +34 123 456 789</p>
+        <p>&copy; 2026 CamperRental Spain</p>
+    </footer>
+
+    <!-- Модальное окно для галереи -->
+    <div id="modal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modal-image">
+    </div>
+
+    <script>
+        const translations = {
+            ru: {
+                nav_home: "Главная", nav_campers: "Автокемперы", nav_gallery: "Галерея", nav_location: "Локация", nav_booking: "Бронирование", nav_contact: "Контакты",
+                hero_title: "Аренда автокемперов в Испании",
+                hero_subtitle: "Путешествуйте свободно и с комфортом по Коста-Бланке и всей Испании",
+                campers_title: "Наши автокемперы",
+                gallery_title: "Галерея",
+                location_title: "Наша локация в Эльче",
+                location_text: "Мы находимся в Эльче (Аликанте). Здесь вы можете забрать и вернуть автокемпер.",
+                booking_title: "Забронировать автокемпер",
+                form_camper: "Выберите модель", form_start: "Дата заезда", form_end: "Дата выезда",
+                form_name: "Ваше имя", form_email: "Email", form_phone: "Телефон", form_message: "Дополнительная информация",
+                form_submit: "Отправить заявку",
+                footer_text: "Контакты: Elche, Alicante, Spain | Email: info@camperrental.es | Телефон: +34 123 456 789"
+            },
+            en: {
+                nav_home: "Home", nav_campers: "Campers", nav_gallery: "Gallery", nav_location: "Location", nav_booking: "Booking", nav_contact: "Contact",
+                hero_title: "Camper Van Rental in Spain",
+                hero_subtitle: "Travel freely and comfortably across Costa Blanca and all of Spain",
+                campers_title: "Our Camper Vans",
+                gallery_title: "Gallery",
+                location_title: "Our Location in Elche",
+                location_text: "We are located in Elche (Alicante). Here you can pick up and return the camper.",
+                booking_title: "Book a Camper",
+                form_camper: "Select model", form_start: "Check-in date", form_end: "Check-out date",
+                form_name: "Your name", form_email: "Email", form_phone: "Phone", form_message: "Additional information",
+                form_submit: "Send request",
+                footer_text: "Contact: Elche, Alicante, Spain | Email: info@camperrental.es | Phone: +34 123 456 789"
+            },
+            es: {
+                nav_home: "Inicio", nav_campers: "Autocaravanas", nav_gallery: "Galería", nav_location: "Ubicación", nav_booking: "Reserva", nav_contact: "Contacto",
+                hero_title: "Alquiler de Autocaravanas en España",
+                hero_subtitle: "Viaja libremente y con comodidad por la Costa Blanca y toda España",
+                campers_title: "Nuestras Autocaravanas",
+                gallery_title: "Galería",
+                location_title: "Nuestra ubicación en Elche",
+                location_text: "Estamos en Elche (Alicante). Aquí puedes recoger y devolver la autocaravana.",
+                booking_title: "Reservar Autocaravana",
+                form_camper: "Selecciona modelo", form_start: "Fecha de entrada", form_end: "Fecha de salida",
+                form_name: "Tu nombre", form_email: "Email", form_phone: "Teléfono", form_message: "Información adicional",
+                form_submit: "Enviar solicitud",
+                footer_text: "Contacto: Elche, Alicante, España | Email: info@camperrental.es | Teléfono: +34 123 456 789"
+            }
+        };
+
+        const campers = [
+            {
+                image: "https://res.cloudinary.com/outdoorsy/image/upload/v1656532227/p/rentals/303615/images/pdq1d6j2w0yrko07uwih.jpg",
+                name: { ru: "Family Adventure", en: "Family Adventure", es: "Familia Aventura" },
+                desc: { ru: "Идеально для семьи до 6 человек. Полная кухня, душ, спальные места.", en: "Perfect for a family of up to 6. Full kitchen, shower, sleeping places.", es: "Ideal para familia de hasta 6 personas. Cocina completa, ducha, camas." },
+                price: "150 € / день"
+            },
+            {
+                image: "https://tboutdoorrentals.com/wp-content/w3-webp/uploads/2023/03/TB_Van_18-1500x1000.jpgw3.webp",
+                name: { ru: "Couple Van", en: "Couple Van", es: "Van para Parejas" },
+                desc: { ru: "Компактный и уютный для двоих. Отличная манёвренность.", en: "Compact and cozy for two. Great maneuverability.", es: "Compacto y acogedor para dos. Gran maniobrabilidad." },
+                price: "110 € / день"
+            },
+            {
+                image: "https://lushpalm.com/wp-content/uploads/2021/05/rv-rental-california-5.jpg",
+                name: { ru: "Luxury Motorhome", en: "Luxury Motorhome", es: "Autocaravana de Lujo" },
+                desc: { ru: "Премиум-класс: кожаный салон, большая кровать, спутниковое ТВ.", en: "Premium class: leather interior, large bed, satellite TV.", es: "Clase premium: interior de cuero, cama grande, TV satélite." },
+                price: "220 € / день"
+            },
+            {
+                image: "https://res.cloudinary.com/outdoorsy/image/upload/v1745524534/p/rentals/451389/images/pnoxadtzejpx13j53lx8.jpg",
+                name: { ru: "Off-Road Camper", en: "Off-Road Camper", es: "Camper Todoterreno" },
+                desc: { ru: "Для бездорожья и приключений. Повышенная проходимость.", en: "For off-road and adventures. Increased cross-country ability.", es: "Para off-road y aventuras. Mayor capacidad todoterreno." },
+                price: "180 € / день"
+            }
+        ];
+
+        let currentLang = 'ru';
+
+        function updateTexts() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+            document.documentElement.lang = currentLang;
+        }
+
+        function renderCampers() {
+            const grid = document.getElementById('campers-grid');
+            grid.innerHTML = campers.map(c => `
+                <div class="camper-card">
+                    <img src="${c.image}" alt="${c.name[currentLang]}">
+                    <h3>${c.name[currentLang]}</h3>
+                    <p>${c.desc[currentLang]}</p>
+                    <p class="price">${c.price}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCamperOptions() {
+            const select = document.getElementById('camper-select');
+            select.innerHTML = campers.map(c => `
+                <option value="${c.name[currentLang]}">${c.name[currentLang]} (${c.price})</option>
+            `).join('');
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            updateTexts();
+            renderCampers();
+            renderCamperOptions();
+        }
+
+        // Модальное окно для галереи
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modal-image');
+        const closeBtn = document.querySelector('.close');
+
+        document.querySelectorAll('.gallery-grid img').forEach(img => {
+            img.addEventListener('click', () => {
+                modal.style.display = 'block';
+                modalImg.src = img.src;
+            });
+        });
+
+        closeBtn.addEventListener('click', () => modal.style.display = 'none');
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+
+        // Инициализация
+        document.getElementById('language-select').addEventListener('change', (e) => changeLanguage(e.target.value));
+        renderCampers();
+        renderCamperOptions();
+        updateTexts();
+
+        // Валидация дат
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            const start = new Date(document.querySelector('input[name="start_date"]').value);
+            const end = new Date(document.querySelector('input[name="end_date"]').value);
+            if (end <= start) {
+                e.preventDefault();
+                alert(currentLang === 'ru' ? 'Дата выезда должна быть позже даты заезда!' :
+                      currentLang === 'en' ? 'Check-out date must be after check-in date!' :
+                      '¡La fecha de salida debe ser posterior a la fecha de entrada!');
+            }
+        });
+    </script>
+</body>
+</html>
